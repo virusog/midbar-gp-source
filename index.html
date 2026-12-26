@@ -20,6 +20,21 @@
 <body>
 <canvas id="gl"></canvas>
 <div id="ui"></div>
+<script>
+// an engine too old for the game would leave a blank screen: say what to update. Old syntax on purpose, the test is what the built game needs
+(function () {
+  try { if ([].at && Object.hasOwn) { new Function('class A{static{}}'); return; } } catch (e) { /* too old */ }
+  var u = navigator.userAgent, l = (navigator.language || 'en').slice(0, 2).toLowerCase(), a = /Android (\d+)/.exec(u), app = /; wv\)/.test(u), wv = app && a && +a[1] > 9;
+  var name = wv ? 'Android System WebView' : a ? 'Google Chrome' : '';
+  var t = l === 'ru' ? ['Нужно обновление', name ? 'Игре нужна свежая версия ' + name + '. Обнови её в Google Play и открой игру снова.' : 'Браузер на этом устройстве слишком старый для игры. Обнови систему или браузер и открой игру снова.', 'Открыть Google Play']
+    : l === 'he' || l === 'iw' ? ['נדרש עדכון', name ? 'המשחק צריך גרסה עדכנית של ' + name + '. מעדכנים ב-Google Play ופותחים את המשחק שוב.' : 'הדפדפן במכשיר הזה ישן מדי למשחק. מעדכנים את המערכת או את הדפדפן ופותחים את המשחק שוב.', 'פתיחת Google Play']
+      : ['Update needed', name ? 'The game needs a recent version of ' + name + '. Update it on Google Play and open the game again.' : 'The browser on this device is too old for the game. Update the system or the browser and open the game again.', 'Open Google Play'];
+  var d = document.createElement('div'); d.id = 'old'; d.dir = l === 'he' || l === 'iw' ? 'rtl' : 'ltr'; d.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font:18px/1.45 sans-serif;color:#f2efe6;background:#10212e';
+  var h = document.createElement('div'), p = document.createElement('div'); h.style.cssText = 'font-size:26px;font-weight:700;margin-bottom:12px'; p.style.cssText = 'max-width:460px'; h.appendChild(document.createTextNode(t[0])); p.appendChild(document.createTextNode(t[1])); d.appendChild(h); d.appendChild(p);
+  if (name) { var b = document.createElement('a'); b.href = 'https://play.google.com/store/apps/details?id=' + (wv ? 'com.google.android.webview' : 'com.android.chrome'); b.appendChild(document.createTextNode(t[2])); b.style.cssText = 'margin-top:24px;padding:14px 24px;border-radius:10px;background:#f2b632;color:#10212e;font-weight:700;text-decoration:none'; d.appendChild(b); }
+  document.body.appendChild(d);
+})();
+</script>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
