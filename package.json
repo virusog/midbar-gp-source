@@ -1,0 +1,21 @@
+{
+  "name": "midbar-gp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5199 --host",
+    "build": "vite build && node tools/build-sw.mjs",
+    "preview": "vite preview --port 5198 --host",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/noto-sans-hebrew": "^5.3.1",
+    "@fontsource-variable/sofia-sans-condensed": "^5.3.1",
+    "@fontsource-variable/sofia-sans-extra-condensed": "^5.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.5"
+  }
+}

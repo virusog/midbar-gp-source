@@ -1,0 +1,17 @@
+/** development only: window.gpDev plus a keyboard-pressing bot for fast-forward checks. Not part of the build. */
+export function install(D) {
+  window.gpDev = D; const P = new Map();
+  D.bot = (f) => { const s = D.game.session, T = D.game.track, c = s.player, spec = c.spec, key = T.ghostKey(spec.id); if (!P.has(key)) P.set(key, T.speedProfile(spec).v); const prof = P.get(key), v = c.speed, i = c.loc.i, j = T.w(i + Math.round((8 + v * .5) / T.ds)), dx = T.lx[j] - c.p[0], dz = T.lz[j] - c.p[2], F = c.forward, e = Math.atan2(F[0] * dz - F[2] * dx, F[0] * dx + F[2] * dz) + c.w[1] * .22;
+    if (f % 5) return; const K = D.input.keys; for (const k of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) K.delete(k); D.input.device = 'keys'; if (e > .035) K.add('ArrowRight'); if (e < -.035) K.add('ArrowLeft'); let tv = 1e9; for (let q = 0; q < 50; q++) tv = Math.min(tv, Math.sqrt((prof[T.w(i + q)] * .87) ** 2 + 16 * spec.tyre.mu / 1.5 * Math.max(0, q - 2) * T.ds)); if (v < tv) K.add('ArrowUp'); else if (v > tv + 1.5) K.add('ArrowDown'); };
+  /** simulate up to `sec` seconds without drawing; stops early when until() is true */
+  D.ff = async (sec, until) => { window.gpHold = true; const t0 = performance.now(); let f = 0; for (; f < sec * 60; f++) { D.bot(f); D.game.step(1 / 60); if (until?.()) break; if (f % 600 === 0) await new Promise((r) => setTimeout(r)); } D.input.keys.clear(); window.gpHold = false; return { sim: f / 60, msPerFrame: +((performance.now() - t0) / f).toFixed(2) }; };
+  /** drive in real time with the bot */
+  D.auto = (on) => { clearInterval(D.iv); if (on) { let f = 0; D.iv = setInterval(() => D.bot(f += 5), 80); } else D.input.keys.clear(); };
+  D.go = async (o = {}) => { Object.assign(D.S, o); await D.showWorld(); await D.drive(); };
+  /** contact sheet of close-ups: views = [azimuth°, elevation°, distance, target y, target forward, fov] */
+  D.sheet = async (views, { cols = 2, car, color, no = 0, w = 1200, h = 900 } = {}) => {
+    window.gpHold = true; const g = D.game; if (car) { g.showKey = null; g.showroom(car, color || '#d9471f'); } for (let i = 0; i < 14; i++) g.step(1 / 60); const m = g.models[no], C = g.rig.cam, rows = Math.ceil(views.length / cols), cw = Math.floor(w / cols), ch = Math.floor(h / rows); C.clearViewOffset(); let cv = document.getElementById('sheet'); if (!cv) { cv = document.createElement('canvas'); cv.id = 'sheet'; cv.style.cssText = 'position:fixed;inset:0;z-index:99;width:100vw;height:100vh;object-fit:contain;background:#000'; document.body.append(cv); } cv.width = w; cv.height = h; const x = cv.getContext('2d'), gl = g.renderer.domElement, asp = cw / ch;
+    m.root.updateMatrixWorld(true); views.forEach(([az, el, r, ty = .55, tf = 0, fov = 30], n) => { const a = az * Math.PI / 180, e = el * Math.PI / 180, t = C.position.clone().set(0, ty, -tf).applyMatrix4(m.root.matrixWorld), o = C.position.clone().set(Math.sin(a) * Math.cos(e) * r, Math.sin(e) * r + ty, -Math.cos(a) * Math.cos(e) * r - tf).applyMatrix4(m.root.matrixWorld); C.position.copy(o); C.up.set(0, 1, 0); C.lookAt(t); C.fov = fov; C.near = .05; C.aspect = gl.width / gl.height; C.updateProjectionMatrix(); C.updateMatrixWorld(); g.live?.full?.(m, g); g.render(); const sw = Math.min(gl.width, gl.height * asp), sh = sw / asp; x.drawImage(gl, (gl.width - sw) / 2, (gl.height - sh) / 2, sw, sh, (n % cols) * cw, Math.floor(n / cols) * ch, cw - 2, ch - 2); });
+  };
+  D.unsheet = () => { document.getElementById('sheet')?.remove(); window.gpHold = false; };
+}
