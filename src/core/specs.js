@@ -1,5 +1,6 @@
 /** Car data, class-typical numbers. SI units; aero values are coefficient × area. */
 const BLUE = '#3550a5'; // every car leaves the garage in the colours of the title partner; the other paints are in the menu
+export const REAL = false;
 export const CARS = {
   gt: {
     id: 'gt', name: 'Ibex GT', cls: 'GT-купе', blurb: 'Задний привод, слики, прижимная сила', drive: 'rwd', hp: 510,
